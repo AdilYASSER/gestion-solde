@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Gestion SOLDE - Cabinet</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: linear-gradient(135deg, #0f2b3d 0%, #1a4a5f 100%);
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .app-container { max-width: 1400px; margin: 0 auto; }
+        .card {
+            background: white;
+            border-radius: 28px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1e3a4d;
+            margin-bottom: 20px;
+            border-left: 5px solid #2c7a6e;
+            padding-left: 16px;
+        }
+        .import-section {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #d97706;
+        }
+        .btn {
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+        .btn-primary { background: #2c7a6e; color: white; }
+        .btn-primary:hover { background: #1f5e54; transform: scale(0.98); }
+        .btn-secondary { background: #e2e8f0; color: #334155; }
+        .btn-stats { background: #0891b2; color: white; }
+        .btn-save { background: #8b5cf6; color: white; }
+        .btn-warning { background: #f59e0b; color: white; }
+        .base-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .form-group label {
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: #1e3a4d;
+        }
+        .form-group input {
+            padding: 12px;
+            border: 2px solid #cbd5e1;
+            border-radius: 16px;
+            font-size: 0.95rem;
+        }
+        .main-checkbox {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            border: 2px solid #cbd5e1;
+        }
+        .main-checkbox label {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+        .main-checkbox input { width: 22px; height: 22px; cursor: pointer; }
+        .dynamic-options { display: none; animation: fadeIn 0.3s ease; }
+        .dynamic-options.show { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .section-mp, .section-pa, .section-honoraires {
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        .section-mp { background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); }
+        .section-pa { background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%); }
+        .section-honoraires { background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); }
+        .section-header {
+            padding: 15px 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            background: rgba(255,255,255,0.5);
+        }
+        .section-header-left { display: flex; align-items: center; gap: 15px; }
+        .toggle-icon { font-size: 1.2rem; transition: transform 0.3s; }
+        .toggle-icon.rotated { transform: rotate(90deg); }
+        .section-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+            background: white;
+            margin: 0 15px 15px 15px;
+            border-radius: 16px;
+        }
+        .section-content.open { max-height: 400px; }
+        .fields-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            padding: 20px;
+        }
+        .honor-check-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 20px;
+        }
+        .honor-check {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            padding: 8px 18px;
+            border-radius: 40px;
+            border: 2px solid #cbd5e1;
+            cursor: pointer;
+        }
+        .honor-check.selected { background: #2c7a6e; color: white; }
+        .preview-solde {
+            background: #f1f5f9;
+            border-radius: 16px;
+            padding: 15px;
+            text-align: center;
+            margin-top: 15px;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        .stats-container {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 15px;
+            display: none;
+        }
+        .stats-container.show { display: block; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+        }
+        .stat-card .stat-value { font-size: 1.8rem; font-weight: bold; }
+        .stat-card.debit .stat-value { color: #dc2626; }
+        .stat-card.credit .stat-value { color: #10b981; }
+        .stats-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .search-fields {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f8fafc; }
+        .solde-debit { background: #dc2626; color: white; padding: 4px 12px; border-radius: 30px; display: inline-block; }
+        .solde-credit { background: #10b981; color: white; padding: 4px 12px; border-radius: 30px; display: inline-block; }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1e3a4d;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            z-index: 1000;
+            animation: slideIn 0.3s;
+        }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @media (max-width: 768px) { body { padding: 12px; } .card { padding: 16px; } }
+    </style>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+<div class="app-container">
+    <div class="card">
+        <div class="card-title">📂 IMPORT FICHIER SOLDE.xlsx</div>
+        <div class="import-section">
+            <div style="font-size: 2rem; font-weight: bold; color: #d97706;" id="dossiersCount">0</div>
+            <div>dossiers chargés</div>
+            <button class="btn" style="background:white; border:2px solid #d97706; color:#d97706; margin-top:15px;" onclick="document.getElementById('excelInput').click()">📁 Importer SOLDE.xlsx</button>
+            <input type="file" id="excelInput" accept=".xlsx, .xls" style="display:none" onchange="importExcel(this)">
+        </div>
+    </div>
+
+    <div class="card" style="background:#e8f5e9">
+        <div class="card-title">➕ NOUVEL ENREGISTREMENT</div>
+        <div class="main-checkbox" onclick="toggleMain()"><label><input type="checkbox" id="mainCheck" onclick="event.stopPropagation()"><span>📝 Activer le formulaire</span></label></div>
+        <div class="base-row">
+            <div class="form-group"><label>Sinistre *</label><input type="text" id="newSinistre" placeholder="Ex: 2024/198085"></div>
+            <div class="form-group"><label>Réf. Tribunal *</label><input type="text" id="newTribunal" placeholder="Ex: 2025/56"></div>
+            <div class="form-group"><label>Ma Référence *</label><input type="text" id="newReference" placeholder="Ex: 29710"></div>
+        </div>
+        <div id="dynamicOptions" class="dynamic-options">
+            <div class="section-mp"><div class="section-header" onclick="toggleSection('mp')"><div class="section-header-left"><label><input type="checkbox" id="mpActive" onclick="event.stopPropagation()"><span>💰 M.P.</span></label></div><span class="toggle-icon" id="mpIcon">▶</span></div>
+            <div class="section-content" id="mpContent"><div class="fields-grid"><div class="form-group"><label>Montant (DH)</label><input type="number" id="newMp" value="1800"></div><div class="form-group"><label>Date</label><input type="date" id="newDateMp"></div><div class="form-group"><label>Référence</label><input type="text" id="newRefMp" placeholder="Réf MP"></div></div></div></div>
+            <div class="section-pa"><div class="section-header" onclick="toggleSection('pa')"><div class="section-header-left"><label><input type="checkbox" id="paActive" onclick="event.stopPropagation()"><span>➕ P.A.</span></label></div><span class="toggle-icon" id="paIcon">▶</span></div>
+            <div class="section-content" id="paContent"><div class="fields-grid"><div class="form-group"><label>Montant (DH)</label><input type="number" id="newPa" value="0"></div><div class="form-group"><label>Date</label><input type="date" id="newDatePa"></div><div class="form-group"><label>Référence</label><input type="text" id="newRefPa" placeholder="Réf PA"></div></div></div></div>
+            <div class="section-honoraires"><div class="section-header" onclick="toggleSection('honor')"><div class="section-header-left"><label>📌 Honoraires</label></div><span class="toggle-icon" id="honorIcon">▶</span></div>
+            <div class="section-content" id="honorContent"><div class="honor-check-group" id="honorGroup"></div></div></div>
+            <div class="preview-solde"><strong>Aperçu solde :</strong> <span id="previewSolde">0 DH</span><div style="font-size:0.7rem; margin-top:5px;">Formule: (MP+PA) - Honoraires</div></div>
+        </div>
+        <div class="action-buttons"><button class="btn btn-secondary" onclick="resetForm()">Réinitialiser</button><button class="btn btn-primary" id="saveBtn" onclick="saveDossier()">Enregistrer</button></div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">📊 STATISTIQUES</div>
+        <div class="stats-buttons"><button class="btn btn-stats" onclick="showStats()">📈 Afficher les statistiques</button><button class="btn btn-warning" onclick="exportRapport()">📎 Exporter rapport</button><button class="btn btn-save" onclick="saveToFile()">💾 Sauvegarder SOLDE.xlsx</button></div>
+        <div id="statsDisplay" class="stats-container"><div class="stats-grid"><div class="stat-card"><div class="stat-value" id="statTotal">0</div><div>Total dossiers</div></div><div class="stat-card debit"><div class="stat-value" id="statDebit">0 DH</div><div>DÉBIT (à payer)</div></div><div class="stat-card credit"><div class="stat-value" id="statCredit">0 DH</div><div>CRÉDIT (en trop)</div></div></div><div style="text-align:center; margin-top:15px; font-weight:bold;" id="statGeneral"></div></div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">🔍 RECHERCHE</div>
+        <div class="search-fields"><div class="form-group"><label>Sinistre</label><input type="text" id="searchSinistre" placeholder="Rechercher..."></div><div class="form-group"><label>Réf. Tribunal</label><input type="text" id="searchTribunal" placeholder="Rechercher..."></div><div class="form-group"><label>Ma Référence</label><input type="text" id="searchReference" placeholder="Rechercher..."></div></div>
+        <div style="display:flex; gap:10px;"><button class="btn btn-primary" onclick="searchDossiers()">Rechercher</button><button class="btn btn-secondary" onclick="clearSearch()">Effacer</button></div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">📁 LISTE DES DOSSIERS</div>
+        <div class="table-wrapper"><table id="dossiersTable"><thead><tr><th>Sinistre</th><th>Tribunal</th><th>Réf</th><th>MP</th><th>Date MP</th><th>Réf MP</th><th>PA</th><th>Date PA</th><th>Réf PA</th><th>Honoraires</th><th>Solde</th><th>Actions</th></tr></thead><tbody id="tableBody"><tr><td colspan="12" class="empty-state">Aucun dossier</td></tr></tbody></table></div>
+    </div>
+</div>
+<script>
+    const HONORAIRES = [{id:"fdc",name:"F.D.C.",val:650},{id:"fds",name:"F.D.S.",val:480},{id:"add1",name:"A.D.D.1ère",val:600},{id:"jf",name:"J.F.",val:1800},{id:"addAppel",name:"A.D.D.Appel",val:880},{id:"af",name:"A.F.",val:1200},{id:"ac",name:"A.C.",val:0},{id:"ps",name:"P.S.",val:1440},{id:"fdd",name:"F.D.D.",val:0}];
+    let dossiers = [], selectedHonor = {}, editIndex = -1;
+    function initHonor(){const c=document.getElementById('honorGroup');c.innerHTML='';selectedHonor={};HONORAIRES.forEach(h=>{selectedHonor[h.id]=false;const d=document.createElement('div');d.className='honor-check';d.innerHTML=`<input type="checkbox" id="chk_${h.id}" onchange="toggleHonor('${h.id}',this)"><label>${h.name}</label><span style="font-size:0.7rem;">(${h.val} DH)</span>`;d.onclick=e=>{if(e.target.type!=='checkbox'){const chk=document.getElementById(`chk_${h.id}`);chk.checked=!chk.checked;toggleHonor(h.id,chk);}};c.appendChild(d);});}
+    function toggleHonor(id,chk){selectedHonor[id]=chk.checked;const p=chk.closest('.honor-check');chk.checked?p.classList.add('selected'):p.classList.remove('selected');updatePreview();}
+    function calcSolde(mp,pa,sel){let tot=0;HONORAIRES.forEach(h=>{if(sel[h.id])tot+=h.val;});return{honoraires:tot,solde:(mp+pa)-tot,base:mp+pa};}
+    function updatePreview(){const mpActive=document.getElementById('mpActive').checked,paActive=document.getElementById('paActive').checked,mp=mpActive?+(document.getElementById('newMp').value)||0:0,pa=paActive?+(document.getElementById('newPa').value)||0:0,{solde}=calcSolde(mp,pa,selectedHonor);const span=document.getElementById('previewSolde');span.innerHTML=solde>0?`<span style="color:#dc2626;">${solde} DH (DÉBIT)</span>`:solde<0?`<span style="color:#10b981;">${Math.abs(solde)} DH (CRÉDIT)</span>`:`0 DH`;}
+    function toggleMain(){const cb=document.getElementById('mainCheck'),opt=document.getElementById('dynamicOptions');cb.checked?opt.classList.add('show'):(opt.classList.remove('show'),resetSections());}
+    function toggleSection(s){const cont=document.getElementById(s+'Content'),icon=document.getElementById(s+'Icon');cont.classList.contains('open')?(cont.classList.remove('open'),icon.classList.remove('rotated')):(cont.classList.add('open'),icon.classList.add('rotated'));}
+    function resetSections(){['mp','pa','honor'].forEach(s=>{const c=document.getElementById(s+'Content'),i=document.getElementById(s+'Icon');if(c){c.classList.remove('open');i.classList.remove('rotated');}});}
+    function resetForm(){document.getElementById('mainCheck').checked=false;document.getElementById('dynamicOptions').classList.remove('show');document.getElementById('newSinistre').value='';document.getElementById('newTribunal').value='';document.getElementById('newReference').value='';document.getElementById('mpActive').checked=false;document.getElementById('newMp').value='1800';document.getElementById('newDateMp').value='';document.getElementById('newRefMp').value='';document.getElementById('paActive').checked=false;document.getElementById('newPa').value='0';document.getElementById('newDatePa').value='';document.getElementById('newRefPa').value='';selectedHonor={};HONORAIRES.forEach(h=>{const chk=document.getElementById(`chk_${h.id}`);if(chk){chk.checked=false;chk.closest('.honor-check').classList.remove('selected');}});resetSections();editIndex=-1;document.getElementById('saveBtn').textContent='💾 Enregistrer';updatePreview();}
+    function saveDossier(){const sinistre=document.getElementById('newSinistre').value.trim(),tribunal=document.getElementById('newTribunal').value.trim(),ref=document.getElementById('newReference').value.trim();if(!sinistre||!tribunal||!ref){showToast('Remplissez tous les champs');return;}const mainOn=document.getElementById('mainCheck').checked;let mp=0,pa=0,dateMp='',refMp='',datePa='',refPa='',honorRaw={};if(mainOn){const mpA=document.getElementById('mpActive').checked,paA=document.getElementById('paActive').checked;mp=mpA?+(document.getElementById('newMp').value)||0:0;dateMp=mpA?document.getElementById('newDateMp').value:'';refMp=mpA?document.getElementById('newRefMp').value.trim():'';pa=paA?+(document.getElementById('newPa').value)||0:0;datePa=paA?document.getElementById('newDatePa').value:'';refPa=paA?document.getElementById('newRefPa').value.trim():'';HONORAIRES.forEach(h=>{honorRaw[h.id]=selectedHonor[h.id]||false;});}const{honoraires,solde,base}=calcSolde(mp,pa,honorRaw);const newD={sinistre,tribunal,ref,mp,mpActive:mp>0,dateMp,refMp,pa,paActive:pa>0,datePa,refPa,honorairesRaw:honorRaw,totalHonoraires:honoraires,solde,totalBase:base};if(editIndex>=0){dossiers[editIndex]=newD;showToast('Dossier modifié');editIndex=-1;}else{if(dossiers.some(d=>d.sinistre===sinistre)){showToast('Dossier existe déjà');return;}dossiers.push(newD);showToast('Dossier ajouté');}localStorage.setItem('solde_data',JSON.stringify(dossiers));refreshDisplay();resetForm();}
+    function editDossier(idx){const d=dossiers[idx];document.getElementById('mainCheck').checked=true;document.getElementById('dynamicOptions').classList.add('show');document.getElementById('newSinistre').value=d.sinistre;document.getElementById('newTribunal').value=d.tribunal;document.getElementById('newReference').value=d.ref;document.getElementById('mpActive').checked=d.mpActive;document.getElementById('newMp').value=d.mp;document.getElementById('newDateMp').value=d.dateMp||'';document.getElementById('newRefMp').value=d.refMp||'';document.getElementById('paActive').checked=d.paActive;document.getElementById('newPa').value=d.pa||0;document.getElementById('newDatePa').value=d.datePa||'';document.getElementById('newRefPa').value=d.refPa||'';HONORAIRES.forEach(h=>{const chk=document.getElementById(`chk_${h.id}`);if(chk){chk.checked=d.honorairesRaw?.[h.id]||false;const p=chk.closest('.honor-check');chk.checked?p.classList.add('selected'):p.classList.remove('selected');}selectedHonor[h.id]=d.honorairesRaw?.[h.id]||false;});if(d.mpActive){document.getElementById('mpContent').classList.add('open');document.getElementById('mpIcon').classList.add('rotated');}if(d.paActive){document.getElementById('paContent').classList.add('open');document.getElementById('paIcon').classList.add('rotated');}document.getElementById('honorContent').classList.add('open');document.getElementById('honorIcon').classList.add('rotated');editIndex=idx;updatePreview();}
+    function deleteDossier(idx){if(confirm('Supprimer ?')){dossiers.splice(idx,1);localStorage.setItem('solde_data',JSON.stringify(dossiers));refreshDisplay();showToast('Supprimé');}}
+    function getSoldeDisplay(solde){if(solde>0)return `<span class="solde-debit">💰 ${solde} DH (DÉBIT)</span>`;if(solde<0)return `<span class="solde-credit">💰 ${Math.abs(solde)} DH (CRÉDIT)</span>`;return `<span style="background:#6c757d;color:white;padding:4px 12px;border-radius:30px;">0 DH</span>`;}
+    function displayTable(data){const tbody=document.getElementById('tableBody');const list=data||dossiers;if(!list.length){tbody.innerHTML='<tr><td colspan="12" class="empty-state">Aucun dossier</td></tr>';return;}tbody.innerHTML='';list.forEach(d=>{const idx=dossiers.findIndex(x=>x.sinistre===d.sinistre);const row=tbody.insertRow();row.innerHTML=`<td><strong>${escapeHtml(d.sinistre)}</strong></td><td>${escapeHtml(d.tribunal)}</td><td>${escapeHtml(d.ref)}</td><td>${d.mp} DH</td><td>${d.dateMp||'-'}</td><td>${escapeHtml(d.refMp)||'-'}</td><td>${d.pa||0} DH</td><td>${d.datePa||'-'}</td><td>${escapeHtml(d.refPa)||'-'}</td><td>${d.totalHonoraires} DH</td><td>${getSoldeDisplay(d.solde)}</td><td><button class="btn btn-secondary" style="padding:4px 12px;font-size:0.75rem;" onclick="editDossier(${idx})">✏️</button> <button class="btn" style="padding:4px 12px;background:#dc2626;color:white;font-size:0.75rem;" onclick="deleteDossier(${idx})">🗑</button></td>`;});}
+    function refreshDisplay(){displayTable(dossiers);document.getElementById('dossiersCount').innerText=dossiers.length;}
+    function showStats(){if(!dossiers.length){showToast('Aucun dossier');return;}let total=0,debit=0,credit=0;dossiers.forEach(d=>{total+=d.solde;if(d.solde>0)debit+=d.solde;if(d.solde<0)credit+=Math.abs(d.solde);});document.getElementById('statTotal').innerText=dossiers.length;document.getElementById('statDebit').innerHTML=debit.toLocaleString('fr-FR')+' DH';document.getElementById('statCredit').innerHTML=credit.toLocaleString('fr-FR')+' DH';const gen=document.getElementById('statGeneral');if(total>0){gen.innerHTML=`🔴 SOLDE TOTAL : ${total.toLocaleString('fr-FR')} DH (DÉBIT)`;gen.style.color='#dc2626';}else if(total<0){gen.innerHTML=`🟢 SOLDE TOTAL : ${Math.abs(total).toLocaleString('fr-FR')} DH (CRÉDIT)`;gen.style.color='#10b981';}else{gen.innerHTML=`⚪ SOLDE TOTAL : 0 DH (ÉQUILIBRÉ)`;gen.style.color='#6c757d';}document.getElementById('statsDisplay').classList.add('show');}
+    function exportRapport(){if(!dossiers.length){showToast('Aucun dossier');return;}const data=[['RAPPORT SOLDES'],[`Date: ${new Date().toLocaleString('fr-FR')}`],[]];data.push(['Sinistre','Tribunal','Réf','MP','PA','Base','Honoraires','Solde','Situation']);dossiers.forEach(d=>{const sit=d.solde>0?'DÉBIT':d.solde<0?'CRÉDIT':'ÉQUILIBRÉ';data.push([d.sinistre,d.tribunal,d.ref,d.mp,d.pa,d.totalBase,d.totalHonoraires,d.solde,sit]);});const ws=XLSX.utils.aoa_to_sheet(data);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Rapport');XLSX.writeFile(wb,`Rapport_Soldes_${new Date().toISOString().slice(0,19).replace(/:/g,'-')}.xlsx`);showToast('Export réussi');}
+    function saveToFile(){if(!dossiers.length){showToast('Aucun dossier');return;}const excel=[['','','','','','','','','','','','','','','',''],['','','','','','','','','','','','','','','',''],['','','','','','','','','','','','','','','',''],['','Références','','','Provision','Honoraires','','','','','','','','','',''],['','','','','','1er Instance','','','','Appel','','Cassation','P.S.','F.D.D.','',''],['','Sinistre','D. Trib.','Vos Réf.','M.P.','F.D.C.','F.D.S.','A.D.D.','J.F.','A.D.D.','A.F.','A.C.','P.S.','F.D.D.','Solde','']];dossiers.forEach(d=>{excel.push(['',d.sinistre,d.tribunal,d.ref,d.mp,d.honorairesRaw?.fdc?650:0,d.honorairesRaw?.fds?480:0,d.honorairesRaw?.add1?600:0,d.honorairesRaw?.jf?1800:0,d.honorairesRaw?.addAppel?880:0,d.honorairesRaw?.af?1200:0,d.honorairesRaw?.ac?0:0,d.honorairesRaw?.ps?1440:0,d.honorairesRaw?.fdd?0:0,d.solde,'']);});const ws=XLSX.utils.aoa_to_sheet(excel);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Sheet1');XLSX.writeFile(wb,'SOLDE.xlsx');showToast('Fichier sauvegardé');}
+    function importExcel(input){const file=input.files[0];if(!file)return;const reader=new FileReader();reader.onload=e=>{const data=new Uint8Array(e.target.result);const wb=XLSX.read(data,{type:'array'});const sheet=wb.Sheets[wb.SheetNames[0]];const rows=XLSX.utils.sheet_to_json(sheet,{header:1,defval:""});dossiers=[];for(let i=4;i<rows.length;i++){const row=rows[i];if(!row||row.length<3)continue;const sinistre=row[1]?.toString().trim()||'',tribunal=row[2]?.toString().trim()||'',ref=row[3]?.toString().trim()||'',mp=parseFloat(row[4])||0;if(!sinistre)continue;const raw={};HONORAIRES.forEach((h,idx)=>{raw[h.id]=(parseFloat(row[5+idx])||0)>0;});const{honoraires,solde,base}=calcSolde(mp,0,raw);dossiers.push({sinistre,tribunal,ref,mp,mpActive:mp>0,dateMp:'',refMp:'',pa:0,paActive:false,datePa:'',refPa:'',honorairesRaw:raw,totalHonoraires:honoraires,solde,totalBase:base});}localStorage.setItem('solde_data',JSON.stringify(dossiers));refreshDisplay();showToast(`${dossiers.length} dossiers importés`);};reader.readAsArrayBuffer(file);}
+    function searchDossiers(){const s=document.getElementById('searchSinistre').value.trim().toLowerCase(),t=document.getElementById('searchTribunal').value.trim().toLowerCase(),r=document.getElementById('searchReference').value.trim().toLowerCase();const res=dossiers.filter(d=>{if(s&&!d.sinistre.toLowerCase().includes(s))return false;if(t&&!d.tribunal.toLowerCase().includes(t))return false;if(r&&!d.ref.toLowerCase().includes(r))return false;return true;});displayTable(res);}
+    function clearSearch(){document.getElementById('searchSinistre').value='';document.getElementById('searchTribunal').value='';document.getElementById('searchReference').value='';displayTable(dossiers);}
+    function escapeHtml(str){if(!str)return '';return str.replace(/[&<>]/g,m=>m==='&'?'&amp;':m==='<'?'&lt;':'&gt;');}
+    function showToast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3000);}
+    document.getElementById('mpActive').addEventListener('change',updatePreview);document.getElementById('paActive').addEventListener('change',updatePreview);document.getElementById('newMp').addEventListener('input',updatePreview);document.getElementById('newPa').addEventListener('input',updatePreview);document.getElementById('searchSinistre').addEventListener('input',searchDossiers);document.getElementById('searchTribunal').addEventListener('input',searchDossiers);document.getElementById('searchReference').addEventListener('input',searchDossiers);
+    initHonor();const saved=localStorage.getItem('solde_data');if(saved){dossiers=JSON.parse(saved);refreshDisplay();}
+</script>
+</body>
+</html>
